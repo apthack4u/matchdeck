@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Matchdeck · Football fixtures</title>
+<meta name="description" content="Browse football fixtures in Bangla or English, check kickoffs in your time zone and save matches to your calendar.">
+<meta name="theme-color" content="#0a0e10">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%230e1915'/%3E%3Cpath d='M4 31 11 9h6l-7 22zm10 0 7-22h6l-7 22zm10 0 7-22h6l-7 22z' fill='%23c0fb5e'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--base:#0a0e10;--surface:#13191c;--edge:#283034;--text:#f6faf8;--soft:#aab8bc;--lime:#c0fb5e;--hover:#1b2226;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,"Noto Sans Bengali",sans-serif;font-size:16px}
+body{margin:0;background:var(--base);color:var(--text);line-height:1.45}
+h1,h2,p{margin:0}button,select,input{font:inherit;color:inherit}button,select,label,input[type=file]{cursor:pointer}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--lime)}
+button,select{border:0;background:none;padding:0}
+svg{display:block;flex-shrink:0}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+button{transition:background .16s ease,color .16s ease}
+.wrap{width:min(1232px,92vw);margin-inline:auto}
+header{border-bottom:1px solid var(--edge);background:#0d1214}
+header .wrap,.flex,.action,.pick,nav,nav button,.league,.tabs,.zone,.onrow,.cal,.import,.tools{display:flex;align-items:center}
+header .wrap{min-height:77px;gap:46px}
+.logo{display:flex;align-items:center;gap:9px;letter-spacing:-1.3px;font-size:1.55rem;font-weight:840;font-style:italic;line-height:1;white-space:nowrap}
+.logo svg{color:var(--lime)}
+nav{align-self:stretch;gap:27px}
+nav button{position:relative;height:100%;font-size:1rem;font-weight:600;gap:8px;color:var(--soft)}
+nav button[aria-pressed=true],nav button:hover{color:var(--lime)}
+nav button[aria-pressed=true]:after{content:"";height:3px;background:var(--lime);width:100%;position:absolute;bottom:-1px;border-radius:4px}
+.tools{margin-left:auto;gap:20px}
+.tools button{font-weight:550;font-size:.94rem;border-left:1px solid var(--edge);padding:3px 0 3px 18px}
+.pick{position:relative;gap:7px;min-height:38px;font-size:.94rem}
+.pick select{appearance:none;padding:6px 21px 6px 0;max-width:100%;outline-offset:2px}
+.pick svg:last-child{position:absolute;right:0;pointer-events:none;color:var(--soft)}
+.pick option{background:var(--surface)}
+main{display:grid;grid-template-columns: minmax(0,1.43fr) minmax(365px,1fr);gap:26px;margin-top:32px;margin-bottom:35px;align-items:start}
+.panel{border:1px solid var(--edge);border-radius:20px;background:var(--surface);overflow:hidden}
+.hero{background:#102729;position:relative;isolation:isolate;overflow:hidden;padding:24px 26px 0;min-height:360px;display:flex;flex-direction:column;justify-content:space-between}
+.grass,.lines{position:absolute;inset:0;z-index:-1;width:100%;height:100%;overflow:hidden}
+.grass{background:linear-gradient(to top,#081813f5 0%,#06271d20 45%,#01171495 100%),radial-gradient(ellipse at 48% 35%,transparent 14%,#01211caf 90%),repeating-linear-gradient(90deg,#ffffff06 0 8.33%,transparent 8.33% 16.66%),#176549}
+.grass:before{content:"";position:absolute;inset:0;opacity:.32;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");mix-blend-mode:overlay}
+.lines{color:#defdec;opacity:.19}
+.hd{justify-content:space-between;gap:7px}
+.league{gap:9px;font-size:.96rem;font-weight:650;letter-spacing:.1px}
+.league svg{color:var(--lime)}
+.star{width:42px;height:42px;display:grid;place-items:center;flex-shrink:0;color:#9daab0;border-radius:50%}
+.star[aria-pressed=true],.star:hover{color:var(--lime)}
+.star[aria-pressed=true] svg{fill:currentColor}
+.hero .star{border:1px solid #ffffff3d;background:#06281e6b;color:white}
+.hero .star[aria-pressed=true],.hero .star:hover{color:var(--lime);background:#122d23}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) 29% minmax(0,1fr);align-items:start;text-align:center;padding:clamp(34px,4vw,65px) 0 38px;flex:1}
+.team{min-width:0;font-size:clamp(1.13rem,1.5vw,1.45rem);font-weight:710;line-height:1.13;letter-spacing:-.55px;display:flex;flex-direction:column;align-items:center;gap:17px}
+.team svg{width:min(92%,145px);height:auto;filter:drop-shadow(0 11px 8px #001c1780)}
+.team span{text-wrap:balance;overflow-wrap:anywhere}
+.kick{align-self:center;transform:translateY(-13px);line-height:1.25;color:#d4ede5;font-size:.97rem;font-weight:500;display:grid;gap:10px}
+.kick strong{font:700 clamp(2.2rem,4.14vw,3.8rem)/1 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;letter-spacing:-1.7px;font-variant-numeric:tabular-nums;color:#fff}
+.kick .date{font-size:.94rem}
+.kick .z{font-size:.87rem;font-weight:580}
+.bottom{padding:21px 24px 19px}
+.actions{display:grid;grid-template-columns:1.1fr 1fr;gap:13px}
+.action{gap:9px;justify-content:center;text-align:center;border-radius:11px;min-height:48px;color:white;font-size:1rem;font-weight:600;background:#242d31;border:1px solid #354046;padding:9px 10px}
+.action:hover{background:#344044}
+.primary,.primary:hover{background:var(--lime);border-color:transparent;color:#13200c}
+.primary:hover{background:#d6ff93}
+.status{color:var(--soft);font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:7px;margin:17px 0 0;text-align:center}
+.sources{margin-top:20px;padding:20px 24px}
+.sources .flex{gap:14px;justify-content:space-between}
+.sources h2{font-size:1.06rem;font-weight:650;line-height:1.4;margin-bottom:5px}
+.sources p{font-size:.94rem;color:var(--soft)}
+.sources .action{background:transparent;white-space:nowrap;min-height:42px;font-size:.94rem;padding:8px 14px}
+.sources .action:hover{background:var(--hover)}
+.tools button:hover,.txt:hover{color:var(--lime)}
+.listbox{display:flex;flex-direction:column;max-height:calc(100dvh - 144px);min-height:530px}
+.head{padding:20px 21px 17px;border-bottom:1px solid var(--edge)}
+.head .flex{justify-content:space-between;gap:12px}
+h1{font-size:1.4rem;line-height:1.4;letter-spacing:-.5px;font-weight:700}
+.count{color:var(--soft);font-size:.95rem;font-weight:500;margin-left:6px}
+.head .pick{font-size:.88rem;color:#d4dfdd}
+.search{display:flex;background:#0b1013;border-radius:10px;border:1px solid #30393c;gap:10px;align-items:center;padding:0 12px;color:#99abad;margin-top:12px}
+.search input{border:0;outline:none;background:none;width:100%;min-width:0;padding:11px 0;color:var(--text);font-size:1rem}
+.search input::placeholder{color:#9aa8ad}
+.search:focus-within{border-color:var(--lime)}
+#list{overflow:auto;overscroll-behavior:contain;scrollbar-color:#394545 transparent;scrollbar-width:thin}
+.day{font-size:.88rem;line-height:1.4;font-weight:630;letter-spacing:.1px;display:flex;align-items:center;gap:8px;color:#bfcccf;background:#1a2225;padding:11px 21px;position:sticky;top:0;z-index:1}
+.item{display:flex;align-items:center;border-bottom:1px solid #293134;padding-right:10px;position:relative}
+.item:last-child{border-bottom:none}
+.item:hover{background:#20272a}
+.item.chosen{background:#1d3024}
+.item.chosen:before{content:"";background:var(--lime);width:3px;position:absolute;inset:0 auto 0 0}
+.match{padding:16px 0;display:grid;grid-template-columns:84px minmax(0,1fr);align-items:center;flex:1;text-align:left;min-width:0;outline-offset:-3px!important}
+.when{display:grid;align-content:center;gap:4px;text-align:center;padding:2px 6px;border-right:1px solid #ffffff20;font-variant-numeric:tabular-nums;font-weight:630;font-size:1.02rem}
+.when small{font-size:.76rem;letter-spacing:.4px;color:#a6b2b7;font-weight:600}
+.chosen .when{color:var(--lime)}
+.pair{padding-left:17px;display:grid;gap:8px}
+.onrow{gap:10px;overflow-wrap:anywhere;font-weight:530;line-height:1.19}
+.onrow svg{width:23px;height:22px}
+.empty{padding:3rem 1rem;text-align:center;color:var(--soft)}
+.empty button{display:inline-block;margin-top:12px;color:var(--lime)}
+dialog{background:var(--surface);color:var(--text);border:1px solid #3c4749;max-width:min(440px,93vw);padding:23px;border-radius:17px}
+dialog::backdrop{background:#020707c9;backdrop-filter:blur(4px)}
+dialog h2{font-size:1.28rem}
+dialog p{margin:14px 0 20px;color:#c0cfcf}
+dialog .action{width:100%}
+dialog .flex{justify-content:space-between;gap:10px}
+dialog .txt{display:block;margin:15px auto 0}
+#msg{color:#ffd096;margin:9px 0 0}
+#msg:empty{display:none}
+#screen{width:850px;max-width:94vw;background:#0a1012;padding:12px}
+#screen .flex{padding:0 0 8px 10px}
+#screen h2{font-size:1rem}
+video{display:block;width:100%;background:#000;max-height:73vh;border-radius:10px}
+#videoError{text-align:center;margin:0;padding:14px}
+[hidden]{display:none!important}
+@media(min-width:1560px){.listbox{max-height:820px}.hero{min-height:410px}}
+@media(max-width:1050px){main{gap:16px;grid-template-columns:minmax(0,1.15fr) minmax(365px,1fr)}.hero{min-height:314px;padding:19px 15px 0}.bottom,.sources{padding:17px}.team svg{max-width:120px}.action{font-size:.94rem}.match{grid-template-columns:73px minmax(0,1fr)}.pair{padding-left:12px}.sources .flex{flex-wrap:wrap}.kick .date{font-size:.88rem}.actions{gap:8px}.wrap{width:94vw}header .wrap{gap:30px}}
+@media(max-width:840px){.wrap{width:min(680px,92vw)}main{grid-template-columns:1fr;margin-top:20px;gap:19px}.left{display:contents}#spot{grid-row:1}.listbox{grid-row:2;max-height:610px;min-height:0}.sources{grid-row:3;margin-top:0}.kick strong{font-size:clamp(2rem,6.8vw,3.5rem)}.team svg{max-width:136px}.team{font-size:1.16rem}.hero{min-height:0}.logo{font-size:1.33rem}.tools{gap:10px}.tools button{padding-left:12px}nav{gap:17px}header .wrap{gap:20px}nav button{font-size:.92rem}}
+@media(max-width:680px){header .wrap{flex-wrap:wrap;gap:3px 12px;padding-top:12px}.tools{font-size:.9rem}.tools .pick{font-size:.87rem}nav{order:3;width:100%;height:48px;gap:27px}.hero{padding:14px 12px 0}.duel{padding:28px 0 26px;grid-template-columns:35% 30% 35%}.team{font-size:1.05rem;gap:11px}.team svg{width:82%;max-width:113px}.kick{gap:7px;transform:translateY(-16px)}.kick .date,.kick .z{font-size:.81rem}.kick strong{font-size:clamp(1.75rem,7.8vw,2.4rem)}.status{font-size:.85rem;margin-top:12px}.hero .star{width:36px;height:36px}.league{font-size:.92rem}.bottom{padding:13px}.actions .action{gap:6px;font-size:.9rem;padding:9px 4px;line-height:1.25}.panel{border-radius:15px}.head{padding:13px 15px 15px}.match{grid-template-columns:68px minmax(0,1fr)}.onrow{font-size:.95rem;gap:8px}.head .pick{max-width:48%}.sources .action{width:100%}.day{padding-inline:15px}.tools .pick>svg:first-child{display:none}.sources p{font-size:.9rem}main{margin-top:15px;gap:14px}.listbox{max-height:76dvh}}
+@media(max-width:380px){.actions .action{font-size:.82rem}.tools .pick{max-width:92px}.team{font-size:.93rem}.kick .date{font-size:.76rem}.logo{font-size:1.18rem;gap:4px}.tools{gap:6px}.tools button{padding-left:7px}.actions .action svg{width:16px}.actions{grid-template-columns:1fr 1fr}.onrow{font-size:.9rem}.head .pick{max-width:43%}.star{width:36px}}
+#leagueWrap{max-width:49%;min-width:0}
+#league{width:100%;text-overflow:ellipsis}
+#srcTitle{font-size:1.04rem}
+#srcText{font-size:.875rem;line-height:1.5}
+#refresh{min-width:133px}
+.sources{padding:18px 22px}
+#syncDot{width:8px;height:8px;border-radius:100%;display:inline-block;background:var(--soft)}
+#syncDot.ok{background:var(--lime)}
+#syncDot.warn{background:#ffbf67}
+#syncDot.wait{background:#81caff}
+.syncState{color:#d8e6e1;display:flex;align-items:center;gap:8px;font-size:.92rem;margin-bottom:8px}
+#stage{aspect-ratio:16/9;width:100%;background:#000;display:grid;place-items:center;overflow:hidden;text-align:center;border-radius:12px}
+#stage span{padding:14px}
+#stage iframe{width:100%;height:100%;border:0}
+#viewer{width:min(94vw,940px,calc((100dvh - 180px) * 1.7778));min-width:min(94vw,380px);padding:14px 20px}
+#viewer h2{font-size:1.1rem}
+#viewer .flex{margin-bottom:10px}
+#viewer p{font-size:.92rem;margin:10px 0}
+#external{color:var(--lime);font-weight:550;display:block;font-size:.96rem;margin:4px 0}
+.minor{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:center;margin-top:12px;font-size:.91rem;color:var(--soft)}
+.minor a,.minor button,#external{text-underline-offset:4px}
+.minor button:hover{color:var(--lime)}
+.minor button{text-decoration:underline}
+.sources .flex{align-items:center}
+#go{background:transparent}
+#go:disabled{opacity:.55;cursor:default}
+#go.primary{background:var(--lime)}
+.status{margin-top:12px;flex-wrap:wrap;gap:5px}
+#sourceGame{color:inherit;white-space:nowrap;margin-left:4px}
+#viewer .star{flex-shrink:0}
+.listbox{min-height:565px}
+@media(max-width:840px){.listbox{min-height:0}.sources{grid-row:2}.listbox{grid-row:3}.sources{padding:13px 15px}.sources .flex{gap:10px;flex-wrap:nowrap}.sources .action{width:auto;padding:6px 10px;min-width:auto!important}.minor{grid-row:4;margin:0 0 10px}.sources h2{font-size:1rem}#srcText{font-size:.83rem}#refresh{font-size:.87rem}.syncState{margin:0 0 4px;font-size:.89rem}#viewer{padding:10px}}
+@media(max-width:460px){#refresh svg{display:none}.sources h2{margin-bottom:2px}.status{font-size:.82rem}#leagueWrap{max-width:44%}.head h1{font-size:1.23rem}.kick .date{font-size:.78rem}}
+#go{text-decoration:none;cursor:pointer}
+#go:hover{color:#0a1a0c;background:#d4fc90}
+#go[aria-disabled=true]{opacity:.5;pointer-events:none}
+.notice{color:#aab8bc;text-align:center;font-size:.86rem;margin:6px 0 0}
+
+.action.matchPage{text-decoration:none}.action.matchPage:hover{color:white}.calText{text-decoration:underline;text-underline-offset:3px}.calText:hover{color:var(--lime)}
+@media(max-width:520px){.actions{grid-template-columns:1.13fr 1fr}.actions #go{font-size:.87rem}.actions #go svg{display:none}.minor{gap:9px 14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="logo"><svg width="35" height="31" viewBox="0 0 39 34" fill="currentColor" aria-hidden="true"><path d="M.8 30 9.5 4h7.6L8.4 30zM12.6 30l8.7-26h7.6l-8.7 26zM24.4 30 33.1 4h5.2v7L32 30z"/></svg>Matchdeck</div>
+<nav><button id="all"></button><button id="saved"></button></nav>
+<div class="tools"><label class="pick" id="zoneWrap"><select id="tz"><option value="Asia/Dhaka"></option><option value="UTC">UTC</option><option value="local"></option></select></label><button id="lang"></button></div>
+</div></header>
+<main class="wrap">
+<div class="left">
+<section class="panel" id="spot" aria-live="polite"><div class="empty">সূচি আনা হচ্ছে…</div></section>
+<section class="panel sources"><div class="flex">
+<div><div class="syncState" role="status"><span id="syncDot"></span><span id="syncLabel"></span></div><h2 id="srcTitle"></h2><p id="srcText"></p></div><button id="refresh" class="action"></button>
+</div></section>
+<div class="minor"><a id="credit" href="https://soccerbox.st/football-streams" target="_blank" rel="noopener noreferrer"></a><button id="extra"></button><a href="https://github.com/aptnotion4u-blip/matchdeck" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+</div>
+<section class="panel listbox">
+<div class="head"><div class="flex">
+<h1><span id="heading"></span> <span class="count" id="count"></span></h1>
+<label class="pick" id="leagueWrap"><select id="league"><option value="all"></option><option value="EPL">Premier League</option><option value="EFL">Championship</option></select></label>
+</div>
+<label class="search" id="searchBox"><input id="query" type="search" autocomplete="off"></label>
+</div><div id="list"></div></section>
+</main>
+<input type="file" id="video" hidden accept="video/*">
+<dialog id="screen" aria-labelledby="title"><div class="flex"><h2 id="title"></h2><button class="star" id="close"></button></div><video controls playsinline id="player"></video><p hidden id="videoError" role="alert"></p></dialog>
+<script>
+function kit(team, small = false) {
+  // Torso, sleeve, rib trim, optional body panel style and colour.
+  const swatch = {
+    'Arsenal':'ed2738 fcfdfa fcfdfa',
+    'Birmingham City':'145bea 145bea ffffff',
+    'Blackburn Rovers':'ffffff 1565dc e62843 half 1565dc',
+    'Bolton Wanderers':'f9fafb f9fafb 172f59',
+    'Brighton & Hove Albion':'fcfdff 126fde 126fde bars 126fde',
+    'Bristol City':'df243a df243a f8f9fa',
+    'Burnley':'832448 88cff4 88cff4',
+    'Cardiff City':'1053cf 1053cf fffeff',
+    'Charlton Athletic':'e92634 e92634 fffefe',
+    'Chelsea':'1450f3 1450f3 fffefe',
+    'Coventry City':'7cc4ee 7cc4ee fffefe',
+    'Crystal Palace':'1147b8 1147b8 ffe58a bars e92f3d',
+    'Derby County':'f9fafc f9fafc 131926',
+    'Everton':'154ac9 154ac9 ffffff',
+    'Hull City':'ffaf12 191b21 191b21 bars 191b21',
+    'Leeds United':'fafcff fafcff 2051ae',
+    'Lincoln City':'ffffff e02730 252830 bars e02730',
+    'Manchester City':'78cef9 78cef9 f5fcff',
+    'Manchester United':'ec1f37 ec1f37 232632',
+    'Middlesbrough':'ed2135 ed2135 ffffff band ffffff',
+    'Millwall':'152858 152858 ffffff',
+    'Newcastle United':'f8fafc 151821 151821 bars 13161f',
+    'Norwich City':'ffe324 069355 069355',
+    'Nottingham Forest':'ed2537 ed2537 ffffff',
+    'Portsmouth':'1451ce 1451ce ffffff',
+    'Preston North End':'f9fafc f9fafc 1b2850',
+    'Queens Park Rangers':'ffffff 175dc2 175dc2 hoops 175dc2',
+    'Sheffield United':'f9fbfc e51d33 141928 bars e51d33',
+    'Southampton':'f9fbfc e51d33 141928 bars e51d33',
+    'Stoke City':'f9fbfc e92436 e92436 bars e92436',
+    'Swansea City':'ffffff ffffff 1b1b1c',
+    'Tottenham Hotspur':'f9fbff f9fbff 101d40',
+    'Watford':'ffd92d 1b1d21 e82b30',
+    'West Bromwich Albion':'f9fafb 182340 182340 bars 182340',
+    'West Ham United':'872348 82cff0 82cff0',
+    'Wolverhampton Wanderers':'ffab09 ffab09 242529',
+    'Wrexham':'dc2532 dc2532 ffffff'
+  };
+  const [base,sleeve,trim,style,panel] = (Object.hasOwn(swatch,team) ? swatch[team] : ['206ed3 206ed3 ffffff','e32b3c e32b3c ffffff','f5f6fa f5f6fa 263041','ffd14d 141820 1f2732','209b6c 209b6c ffffff','782ac0 782ac0 ffffff'][Array.from(team).reduce((a,c)=>a+c.charCodeAt(0),0)%6]).split(' ');
+  kit.sequence = (kit.sequence || 0) + 1;
+  const id = 'jersey'+kit.sequence+'-', size = small ? 23 : 118;
+  const city = team === 'Manchester City', toon = team === 'Newcastle United';
+  const edging = city ? '17395d' : toon ? 'f4f8ff' : base;
+  const outline = 'M67 9Q90 2 113 9L142 20Q148 22 152 28L177 64Q178 66 175 68L148 84Q146 85 144 82L137 72C134 103 140 135 140 166Q90 176 40 166C40 135 46 103 43 72L36 82Q34 85 32 84L5 68Q2 66 3 64L28 28Q32 22 38 20Z';
+  const mirror = part => part+'<g transform="translate(180 0) scale(-1 1)">'+part+'</g>';
+  const bands = {
+    bars:'M46 7H64Q66 72 62 176H43Q49 100 46 7M81 7H99L100 176H80ZM116 7H134Q131 100 137 176H118Q114 72 116 7',
+    half:'M90 0H180V180H90Z',
+    band:'M30 46H150V74H30Z',
+    hoops:'M30 33H150V51H30ZM30 68H150V86H30ZM30 103H150V121H30ZM30 138H150V156H30Z'
+  };
+  return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 180 180" fill="none">
+  <defs>
+    <clipPath id="${id}cut"><path d="${outline}"/></clipPath>
+    <linearGradient id="${id}form" x1="0" x2="1" y1="0" y2="0">
+      <stop stop-color="#fff" stop-opacity=".2"/><stop offset=".14" stop-color="#0e162a" stop-opacity="0"/>
+      <stop offset=".23" stop-color="#000818" stop-opacity=".4"/><stop offset=".33" stop-color="#fff" stop-opacity=".055"/>
+      <stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset=".65" stop-color="#091529" stop-opacity=".11"/>
+      <stop offset=".77" stop-color="#01091a" stop-opacity=".49"/><stop offset=".86" stop-color="#10192e" stop-opacity=".05"/>
+      <stop offset="1" stop-color="#081226" stop-opacity=".23"/>
+    </linearGradient>
+    ${small ? '' : `<linearGradient id="${id}light" x1=".3" y1="0" x2=".58" y2="1">
+      <stop stop-color="#fff" stop-opacity=".29"/><stop offset=".26" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".73" stop-color="#00234b" stop-opacity=".07"/><stop offset="1" stop-color="#001127" stop-opacity=".22"/>
+    </linearGradient>
+    <pattern id="${id}knit" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 0L2 2L4 0M0 2L2 4L4 2" stroke="#fff" opacity=".14" stroke-width=".58"/></pattern>`}
+  </defs>
+  <g clip-path="url(#${id}cut)">
+    <path d="M0 0H180V180H0Z" fill="#${base}"/>
+    ${style ? `<path fill="#${panel}" d="${bands[style]}"/>` : ''}
+    ${mirror(`<path d="M0 0H26Q51 27 43 75L30 98H0Z" fill="#${sleeve}"/>
+    <path d="M-1 52L46 79L35 94L-4 70Z" fill="#${trim}"/>
+    <path d="M1 57L42 81" stroke="#${edging}" stroke-width="${small ? 5 : 2.8}"/>`)}
+    <path d="M0 0H180V180H0Z" fill="url(#${id}form)"/>
+    ${small ? '' : `${mirror(`<path d="M32 22Q49 36 43 73M35 23Q51 36 45 68" stroke="#081528" opacity=".19" stroke-width="1.2"/>
+      <path d="M34 22Q50 36 44 69" stroke="white" opacity=".3"/>
+      <path d="M37 24L69 12" stroke="#${trim}" stroke-width="3"/>
+      <path d="M39 26L68 15" stroke="#${edging}" opacity=".72"/>
+      <path d="M43 69L32 45L40 52L38 39Q44 48 43 69M45 74Q58 92 64 115L48 86L52 114Z" fill="#02142b" opacity=".16"/>
+      <path d="M43 73Q48 62 48 48L47 76L65 108Z" fill="#fff" opacity=".14"/>
+      <path d="M40 118Q56 142 78 149Q55 146 40 118M42 138L57 155L42 147Z" fill="#04122c" opacity=".11"/>`)}
+    <path d="M137 101Q110 121 77 126Q119 123 135 112M130 118L88 144L121 129Z" fill="#031a37" opacity=".085"/>
+    <path d="M135 107Q119 122 73 127Q110 131 135 107M45 134L82 152L53 142Z" fill="white" opacity=".13"/>
+    <path d="M40 160Q90 170 140 160" stroke="#071a33" stroke-opacity=".23" stroke-width="1.5"/>
+    <path d="M40 162Q90 172 140 162" stroke="white" opacity=".4" stroke-dasharray="1.2 1.8"/>
+    <path d="M0 0H180V180H0Z" fill="url(#${id}knit)"/>
+    <path d="M0 0H180V180H0Z" fill="url(#${id}light)"/>`}
+    <path d="M63 6Q90 -2 117 6Q113 24 90 32Q67 24 63 6" fill="#${trim}"/>
+    <path d="M68 8Q90 3 112 8Q107 21 90 25Q73 21 68 8" fill="#101825"/>
+    <path d="M71 13Q90 7 109 13Q104 21 90 25Q76 21 71 13" fill="#${sleeve}" opacity=".55"/>
+    <path d="M66 8Q70 22 90 29Q110 22 114 8" stroke="#${edging}" stroke-width="${small ? 3.5 : 1.6}"/>
+    <path d="M62 9Q68 26 90 33Q112 26 118 9" stroke="#09162a" stroke-opacity=".27" stroke-width="1.5"/>
+  </g>
+  <path d="${outline}" stroke="#eeffff" stroke-width="${small ? 2 : 1.1}" stroke-opacity=".29"/>
+  </svg>`;
+}
+
+</script>
+<script>
+const initial=[];
+</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const paths={
+refresh:'M20 5v6h-6m6 0a8 8 0 1 0-1.6 6.4', 
+calendar:'M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM7 3v4m10-4v4M3 10h18M8 14h2m4 0h2m-8 3h2',
+star:'m12 2.8 2.9 5.85 6.46.94-4.68 4.55 1.1 6.42L12 17.52l-5.78 3.04 1.1-6.42-4.68-4.55 6.46-.94Z',
+time:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 6v6l4 2',
+chevron:'m6 9 6 6 6-6',
+find:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6',
+cup:'M6 3h12v5a6 6 0 0 1-12 0V3ZM6 5H2q0 7 6 7m10-7h4q0 7-6 7m-4 2v5m-4 2h8m-6 0 2-3 2 3',
+upload:'M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4',
+close:'M6 6l12 12M6 18 18 6',
+play:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM10 8l6 4-6 4Z',
+info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM12 11v5m0-9v.3'
+};
+function icon(k,n=19){return '<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'}
+const safe=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let english=false, savedOnly=false, items=initial, active=items[0], videoURL='';
+let stars=new Set();
+try{stars=new Set(JSON.parse(localStorage.getItem('matchdeck.stars')||'[]'))}catch{}
+const t=(bn,en)=>english?en:bn;
+const zone=()=>$('tz').value==='local'?Intl.DateTimeFormat().resolvedOptions().timeZone:$('tz').value;
+const when=(m,opts,num=false)=>new Intl.DateTimeFormat(english||num?'en-GB':'bn-BD-u-nu-latn',{timeZone:zone(),...opts}).format(new Date(m.utc));
+const hour=m=>when(m,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'},true);
+const date=m=>when(m,{day:'numeric',month:'short',year:'numeric',weekday:'short'});
+const key=m=>m.utc+'|'+m.home+'|'+m.away;
+const fill=(id,ic)=>$(id).insertAdjacentHTML('afterbegin',icon(ic,18));
+fill('zoneWrap','time');fill('searchBox','find');
+for(const id of ['zoneWrap','leagueWrap'])$(id).insertAdjacentHTML('beforeend',icon('chevron',16));
+function labels(){
+ document.documentElement.lang=english?'en':'bn';
+ $('lang').textContent=t('EN','বাংলা');
+ $('lang').ariaLabel=t('Switch to English','বাংলায় দেখুন');
+ $('all').innerHTML=icon('calendar')+t('সব ম্যাচ','Fixtures');
+ $('saved').innerHTML=icon('star')+t('পছন্দের','Favourites');
+ $('tz').ariaLabel=t('সময় অঞ্চল','Time zone');
+ $('tz').options[0].text=t('ঢাকা (UTC+6)','Dhaka (UTC+6)');
+ $('tz').options[2].text=t('স্থানীয় সময়','Device time');
+ $('league').ariaLabel=t('লিগ বাছুন','Filter by league');
+ $('league').options[0].text=t('সব লিগ','All leagues');
+ $('query').ariaLabel=$('query').placeholder=t('দলের নাম খুঁজুন','Search for a team');
+ feedStatus();
+ $('close').innerHTML=icon('close');$('close').ariaLabel=t('বন্ধ করুন','Close');
+ $('videoError').textContent=t('ফাইলটি চালানো যায়নি। অন্য একটি ভিডিও বেছে নিন।','Could not play this file. Try another video.');
+}
+function star(m,where){
+ const on=stars.has(key(m));
+ return '<button class="star" data-star="'+where+'" aria-pressed="'+on+'" aria-label="'+safe((on?t('পছন্দ থেকে সরান','Remove favourite'):t('পছন্দে রাখুন','Save favourite'))+' · '+m.home+' vs '+m.away)+'">'+icon('star',where==='spot'?21:19)+'</button>';
+}
+function feature(){
+ const m=active;if(!m)return;
+ const team=name=>'<div class="team">'+kit(name)+'<span>'+safe(name)+'</span></div>';
+ $('spot').innerHTML='<div class="hero"><div class="grass"></div><svg aria-hidden="true" class="lines" viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M360 0v380M0 81h88v218H0m720 0h-88V81h88M0 140h34v100H0m720 0h-34V140h34M88 141q50 49 0 98m544 0q-50-49 0-98"/><circle cx="360" cy="190" r="95"/></svg>'+
+ '<div class="flex hd"><span class="league">'+icon('cup',21)+leagueName(m)+'</span>'+star(m,'spot')+'</div>'+
+ '<div class="duel">'+team(m.home)+'<div class="kick"><span class="date">'+when(m,{weekday:'short',day:'numeric',month:'short'})+'</span><strong>'+hour(m)+'</strong><span class="z">'+($('tz').value==='Asia/Dhaka'?t('ঢাকা সময়','Dhaka time'):$('tz').value==='local'?t('স্থানীয় সময়','Device time'):'UTC')+'</span></div>'+team(m.away)+'</div></div>'+
+ '<div class="bottom"><div class="actions"><a id="go" class="action primary" target="_blank" rel="noopener noreferrer" href="'+safe(m.url)+'">'+icon('info')+t('SoccerBox ম্যাচ পেজ','Match on SoccerBox')+'</a><button id="ics" class="action">'+icon('calendar')+t('ক্যালেন্ডারে রাখুন','Add to calendar')+'</button></div><p class="status">'+icon('time',16)+'<span id="kickoff">'+featuredText(m)+'</span></p><p class="notice">'+t('ম্যাচের লিংকটি বাহ্যিক সাইটে খুলবে। সেখানে বিজ্ঞাপন থাকতে পারে।','The match link opens an external site that may show ads.')+'</p></div>';
+ $('ics').onclick=downloadCalendar;
+
+}
+function render(reset=false){
+ const q=$('query').value.trim().toLowerCase();
+ const set=items.filter(m=>(!savedOnly||stars.has(key(m)))&&($('league').value==='all'||leagueKey(m)===$('league').value)&&(m.home+' '+m.away).toLowerCase().includes(q));
+ if(set.length&&!set.includes(active)) active=set[0];
+ feature();
+ $('all').setAttribute('aria-pressed',!savedOnly); $('saved').setAttribute('aria-pressed',savedOnly);
+ $('heading').textContent=savedOnly?t('পছন্দের ম্যাচ','Favourites'):t('ম্যাচের সূচি','Fixtures');
+ $('count').textContent='('+set.length+')';
+ let last='',html='';
+ for(const m of set){
+  const day=date(m),n=items.indexOf(m);
+  if(day!==last){last=day;html+='<h2 class="day">'+icon('calendar',16)+day+'</h2>'}
+  const row=name=>'<span class="onrow">'+kit(name,true)+safe(name)+'</span>';
+  html+='<div class="item'+(m===active?' chosen':'')+'"><button class="match" aria-pressed="'+(m===active)+'" data-match="'+n+'"><span class="when">'+hour(m)+'<small>'+cat(m)+'</small></span><span class="pair">'+row(m.home)+row(m.away)+'</span></button>'+star(m,n)+'</div>';
+ }
+ const empty=savedOnly&&!items.some(m=>stars.has(key(m)))?t('ম্যাচের পাশে তারকা চিহ্ন চাপলে এখানে পাবেন।','Tap the star beside a match to save it here.'):t('কোনো ম্যাচ পাওয়া যায়নি।','No matching fixtures.');
+ $('list').innerHTML=html||'<div class="empty">'+empty+'<br><button id="reset">'+t('সব ম্যাচ দেখুন','Show all fixtures')+'</button></div>';
+ if(reset)$('list').scrollTop=0;
+}
+function resetFilters(saved=false){
+ savedOnly=saved;$('query').value='';$('league').value='all';render(true);
+}
+function changeStar(at){
+ const m=at==='spot'?active:items[Number(at)],k=key(m);
+ stars.has(k)?stars.delete(k):stars.add(k);
+ try{localStorage.setItem('matchdeck.stars',JSON.stringify([...stars]))}catch{}
+ render();
+}
+$('all').onclick=()=>resetFilters();
+$('saved').onclick=()=>resetFilters(true);
+$('lang').onclick=()=>{english=!english;labels();render()};
+$('tz').onchange=()=>{render();feedStatus()};
+$('league').onchange=$('query').oninput=()=>render(true);
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');
+ if(!b)return;
+ const {star,match}=b.dataset;
+ if(star!=null){
+  changeStar(star);document.querySelector('[data-star="'+star+'"]')?.focus({preventScroll:true});
+ }else if(match!=null){
+  active=items[+match];render();document.querySelector('[data-match="'+match+'"]')?.focus({preventScroll:true});
+  if(innerWidth<=840)$('spot').scrollIntoView({block:'start'});
+ }else if(b.id==='reset')resetFilters();
+});
+function downloadCalendar(){
+ const stamp=d=>d.toISOString().replaceAll('-','').replaceAll(':','').replace(/\.\d+Z$/,'Z');
+ const m=active, start=new Date(m.utc), title=(m.home+' vs '+m.away).replace(/[\\,;]/g,'\\$&');
+ const uid=[...key(m)].reduce((acc,c)=>(Math.imul(acc,31)+c.codePointAt(0))>>>0,1);
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Matchdeck//Football//EN','BEGIN:VEVENT','UID:'+uid+'@matchdeck.local','DTSTAMP:'+stamp(new Date()),'DTSTART:'+stamp(start),'SUMMARY:'+title,'DESCRIPTION:'+leagueName(m)+' kickoff','END:VEVENT','END:VCALENDAR',''];
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}));
+ a.download=(m.home+' vs '+m.away).replace(/[^\p{L}\p{M}\d -]/gu,'')+'.ics';
+ document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('video').onchange=()=>{
+ const file=$('video').files[0];if(!file)return;
+ $('title').textContent=active.home+' vs '+active.away+' · '+t('নিজের ভিডিও','Local video');
+ $('videoError').hidden=true;$('screen').showModal();
+ videoURL=URL.createObjectURL(file);$('player').src=videoURL;$('video').value='';
+ $('player').play().catch(()=>{});
+};
+$('player').onerror=()=>{if($('player').hasAttribute('src'))$('videoError').hidden=false};
+$('close').onclick=()=>$('screen').close();
+$('screen').onclose=()=>{$('player').pause();$('player').removeAttribute('src');$('player').load();URL.revokeObjectURL(videoURL);videoURL=''};
+let info=null, syncing=false, lost=false, nextTimer, prevStamp='';
+const leagueKey=m=>m.url.split('/')[3];
+const leagues={epl:'Premier League','efl-championship':'EFL Championship','belgium-juliper-pro':'Belgian Pro League','portugal-primera-liga':'Primeira Liga','afc-champions-league':'AFC Champions League','japan-emperors-cup':"Japan Emperor’s Cup",'friendly':'Friendly','serie-a':'Serie A','serie-b':'Serie B','mls':'MLS','ucl':'UEFA Champions League'};
+const leagueName=m=>Object.hasOwn(leagues,leagueKey(m))?leagues[leagueKey(m)]:leagueKey(m).split('-').map(x=>x[0]?.toUpperCase()+x.slice(1)).join(' ');
+function cat(m){
+ const name=leagueName(m), k=leagueKey(m);
+ if(k==='epl')return 'EPL';
+ if(k==='efl-championship')return 'EFL';
+ if(name.length<=8)return name;
+ return name.split(' ').map(w=>w.charAt(0)).join('').toUpperCase().slice(0,5);
+}
+function options(){
+ const picker=$('league'), old=picker.value;
+ const values=new Map(items.map(m=>[leagueKey(m),leagueName(m)]));
+ picker.replaceChildren(new Option(t('সব লিগ','All leagues'),'all'));
+ for(const [code,name] of [...values].sort((a,b)=>a[1].localeCompare(b[1]))) picker.add(new Option(name,code));
+ picker.value=values.has(old)?old:'all';
+}
+function feedStatus(){
+ const btn=$('refresh'), h=$('srcTitle'), detail=$('srcText'),label=$('syncLabel');
+ const stamp=info?.serverTime||0;
+ const stale=lost||!stamp||Date.now()-stamp*1000>2700000;
+ const display=stamp?when({utc:stamp*1000},{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}):'';
+ $('syncDot').className=syncing?'wait':stale?'warn':'ok';
+ label.textContent=syncing?t('সূচি আনা হচ্ছে…','Fetching fixtures…'):lost?t('আপডেট পাওয়া যায়নি','Update unavailable'):stale?t('আপডেটে দেরি হচ্ছে','Updates delayed'):t('স্বয়ংক্রিয় আপডেট চালু','Auto-update on');
+ btn.innerHTML=icon('refresh',17)+t('আবার দেখুন','Check now');
+ btn.disabled=syncing;
+ h.textContent='SoccerBox · '+items.length+t(' ম্যাচ',' fixtures');
+ detail.textContent=stamp?t('শেষ আপডেট ','Last updated ')+display+' · '+t('প্রতি ১৫ মিনিটে চেষ্টা','15 min target'):t('প্রতি ১৫ মিনিটে সূচি আপডেটের চেষ্টা করা হয়।','Updates are scheduled every 15 minutes.');
+ if(lost&&!stamp)$('spot').innerHTML='<div class="empty">'+t('সূচি লোড করা যায়নি। আবার চেষ্টা করুন।','Fixtures could not be loaded. Please try again.')+'</div>';
+ $('extra').textContent=t('ভিডিও ফাইল খুলুন','Local video');
+ $('credit').textContent=t('ফুটবল সূচি','Football schedule');
+}
+function featuredText(m){
+ const mins=Math.floor((Date.now()-Date.parse(m.utc))/60000);
+ if(mins>=0&&mins<=125)return t('নির্ধারিত কিকঅফের পর ','Scheduled kickoff was ')+mins+t(' মিনিট',' min ago');
+ return t('নির্ধারিত কিকঅফ','Scheduled kickoff');
+}
+function preferred(){
+ const target=items.find(m=>leagueKey(m)==='epl'&&Math.abs(Date.now()-Date.parse(m.utc))<115*60000);
+ return target||items.find(m=>Date.parse(m.utc)>Date.now()-105*60000)||items[0];
+}
+function validGame(m){
+ return typeof m.home==='string'&&typeof m.away==='string'&&Number.isFinite(Date.parse(m.utc))&&/^[a-f0-9]{20}$/.test(m.id)&&/^https:\/\/soccerbox\.st\/[a-z\d-]+\/[a-z\d-]+-stream$/.test(m.url)
+}
+async function sync(){
+ if(syncing)return;
+ clearTimeout(nextTimer);syncing=true;
+ feedStatus();
+ try{
+  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),8000);
+  let response;try{response=await fetch('./data.json?t='+Math.floor(Date.now()/120000),{cache:'no-store',signal:c.signal})}finally{clearTimeout(timeout)}
+  if(!response.ok)throw Error();
+  const incoming=await response.json();
+  const fresh=incoming.matches.filter(validGame);
+  if(!fresh.length||!Number.isFinite(incoming.serverTime))throw Error();
+  info=incoming;lost=false;
+  const stamp=JSON.stringify(fresh);
+  if(stamp!==prevStamp&&fresh.length){
+    const was=active;
+    items=fresh;
+    active=items.find(m=>m.url===was?.url)||preferred();
+    prevStamp=stamp;options();render();
+  }
+ }catch{lost=true}
+ finally{
+  syncing=false;feedStatus();
+  const wait=lost?60000:120000;
+  nextTimer=setTimeout(sync,wait);
+ }
+}
+$('refresh').onclick=sync;
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(()=>{if(active&&$('kickoff'))$('kickoff').textContent=featuredText(active)},20000);
+$('extra').onclick=()=>$('video').click();
+options();labels();sync();
+
+</script>
+</body></html>
