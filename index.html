@@ -162,7 +162,16 @@ body.watching main,body.watching nav,body.watching .tools{display:none}
 #watch .flex{gap:16px;justify-content:space-between;margin-bottom:16px}
 #watchFrame{overflow:hidden;aspect-ratio:16/9;background:#020505;border-radius:15px}
 #watchFrame iframe{width:100%;height:100%;border:0;display:block}
-#watchHelp{font-size:1rem;color:var(--soft);margin:14px 0 0}
+#watchFrame.locked iframe{pointer-events:none}
+#guardBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#guardState{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:650;margin-right:auto;color:var(--lime)}
+#guardState:before{content:'';height:9px;width:9px;border-radius:50%;background:currentColor}
+#guardState.off{color:#ffbe72}
+#guardBar button{border-radius:10px;border:1px solid #354046;background:#1a2226;padding:8px 14px;min-height:42px;font-size:.94rem;font-weight:600}
+#guardBar button:hover{background:#283439}
+#guardBar button[aria-pressed=true],#guardState.off~#switchMode{color:var(--lime);border-color:#72924b;background:#1e2b15}
+#watchHelp{font-size:.95rem;color:var(--soft);margin:10px 0 15px}
+@media(max-width:550px){#guardState{width:100%}#guardBar button{flex:auto;padding-inline:8px;font-size:.88rem}}
 #scheduleLink,#sourceLink{color:var(--lime);font-weight:550;display:inline-block}
 #sourceLink{margin-top:13px}
 #scheduleLink{flex-shrink:0}
@@ -175,7 +184,16 @@ body.watching main,body.watching nav,body.watching .tools{display:none}
 <nav><button id="all"></button><button id="saved"></button></nav>
 <div class="tools"><label class="pick" id="zoneWrap"><select id="tz"><option value="Asia/Dhaka"></option><option value="UTC">UTC</option><option value="local"></option></select></label><button id="lang"></button></div>
 </div></header>
-<section id="watch" class="wrap" hidden><div class="flex"><h1 id="watchTitle"></h1><a id="scheduleLink"></a></div><div id="watchFrame" hidden></div><p id="watchHelp" role="status"></p><a id="sourceLink" target="_blank" rel="noopener noreferrer" hidden></a></section>
+<section id="watch" class="wrap" hidden>
+<div class="flex"><h1 id="watchTitle"></h1><a id="scheduleLink"></a></div>
+<div id="guardBar" hidden>
+<span id="guardState" role="status"></span>
+<button id="switchMode" type="button" aria-controls="watchFrame" aria-describedby="watchHelp"></button>
+<button id="clickLock" type="button" aria-pressed="false" aria-controls="watchFrame"></button>
+</div>
+<p id="watchHelp" role="status"></p>
+<div id="watchFrame" hidden></div>
+<a id="sourceLink" target="_blank" rel="noopener noreferrer" hidden></a></section>
 <main class="wrap">
 <div class="left">
 <section class="panel" id="spot" aria-live="polite"><div class="empty">সূচি আনা হচ্ছে…</div></section>
@@ -358,7 +376,7 @@ function watchLink(m){
  return '<a id="go" class="action primary" target="_blank" rel="noopener noreferrer" href="#watch/'+m.id+'/'+(english?'en':'bn')+'">'+icon('play')+t('SportsFrame খুলুন','Open SportsFrame')+'</a>';
 }
 function shareNote(m){
- if(hasShare(m))return t('বাহ্যিক প্লেয়ার নতুন ট্যাবে খুলবে। সেখানে বিজ্ঞাপন থাকতে পারে।','The external player opens in a new tab and may display ads.');
+ if(hasShare(m))return t('পপ-আপ ব্লক চালু রেখে প্লেয়ার নতুন ট্যাবে খুলবে। প্লেয়ারের ভেতরে বিজ্ঞাপন থাকতে পারে।','The player opens in a new tab with pop-ups blocked. In-player ads may still appear.');
  return m.embedChecked?t('এই ম্যাচের SportsFrame লিংক এখন পাওয়া যায়নি।','No SportsFrame link is available for this match yet.'):t('এই ম্যাচের SportsFrame লিংক এখনও যাচাই করা হয়নি।','The SportsFrame link for this match has not been checked yet.');
 }
 function watchMode(){
@@ -387,14 +405,41 @@ function showPublishedPlayer(m){
    text.textContent=shareNote(m);
    return;
  }
- const frame=document.createElement('iframe');
- frame.title='SportsFrame · '+name;
- frame.allowFullscreen=true;
- frame.referrerPolicy='strict-origin-when-cross-origin';
- frame.src=m.embed;
- stage.replaceChildren(frame);
- stage.hidden=false;
- text.textContent=t('ভিডিও না এলে SoccerBox ম্যাচ পেজ দেখুন। প্লেয়ারটি SportsFrame পরিচালনা করে।','SportsFrame operates the player. If the video is unavailable, check the match page.');
+ const mode=$('switchMode'),status=$('guardState'),lock=$('clickLock');
+ let protectedMode=true,locked=false,frame;
+ function setLock(value){
+   locked=value;
+   frame.inert=locked;
+   stage.classList.toggle('locked',locked);
+   lock.setAttribute('aria-pressed',String(locked));
+   lock.textContent=locked?t('লক খুলুন','Unlock controls'):t('ক্লিক লক','Lock clicks');
+   if(locked){
+     text.textContent=t('প্লেয়ারে ক্লিক ও ট্যাপ বন্ধ আছে। ভিডিও নিয়ন্ত্রণ করতে লক খুলুন।','Clicks and taps are locked. Unlock to use the player controls.');
+   }else if(protectedMode){
+     text.textContent=t('ভিডিও না এলে সাধারণ মোডে খুলতে পারেন। ওই মোডে পপ-আপ ও রিডাইরেক্ট হতে পারে।','If the video won’t load, try standard mode. It allows pop-ups and redirects.');
+   }else{
+     text.textContent=t('পপ-আপ ও রিডাইরেক্ট হতে পারে। ভিডিও চললে ভুল করে বিজ্ঞাপনে চাপ এড়াতে ক্লিক লক করুন।','Pop-ups and redirects are possible. Once playing, lock clicks to avoid tapping ads.');
+   }
+ }
+ function loadPlayer(){
+   // Replace the frame on each change. Never turn off protection automatically.
+   frame=document.createElement('iframe');
+   frame.title='SportsFrame · '+name;
+   if(protectedMode)frame.setAttribute('sandbox','allow-scripts allow-same-origin');
+   frame.allowFullscreen=true;
+   frame.referrerPolicy='strict-origin-when-cross-origin';
+   frame.src=m.embed;
+   stage.replaceChildren(frame);
+   stage.hidden=false;
+   status.textContent=protectedMode?t('পপ-আপ ব্লক চালু','Pop-ups blocked'):t('পপ-আপ ব্লক বন্ধ','Pop-ups allowed');
+   status.classList.toggle('off',!protectedMode);
+   mode.textContent=protectedMode?t('সাধারণ মোডে খুলুন','Use standard mode'):t('পপ-আপ ব্লক করুন','Block pop-ups');
+   setLock(false);
+ }
+ mode.onclick=()=>{protectedMode=!protectedMode;loadPlayer()};
+ lock.onclick=()=>setLock(!locked);
+ $('guardBar').hidden=false;
+ loadPlayer();
 }
 
 function feature(){
