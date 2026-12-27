@@ -76,3 +76,56 @@ def parse_fixtures(html):
     parser.feed(html)
     parser.close()
     return sorted(parser.rows.values(), key=lambda row: row['utc'])
+
+
+
+class ShareFrame(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.link = None
+
+    def handle_starttag(self, tag, attrs):
+        links = [value for k,value in attrs if k=='src']
+        if tag!='iframe' or len(links)!=1 or any(k=='srcdoc' for k,v in attrs):
+            return
+        if re.fullmatch(r'https://sportsframe\.me/football/[a-z0-9-]+-stream-[1-9][0-9]*',links[0] or ''):
+            self.link = links[0]
+
+
+class ShareBox(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.field = None
+        self.links = []
+        self.skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ('script','noscript','style','template','iframe'):
+            self.skip += 1
+        if tag=='textarea' and not self.skip:
+            values = [v for k,v in attrs if k=='aria-label']
+            self.field = [] if values==['Embed Code'] and 'disabled' in dict(attrs) else None
+
+    def handle_data(self, data):
+        if self.field is not None and not self.skip:
+            self.field.append(data)
+
+    def handle_endtag(self, tag):
+        if tag in ('script','noscript','style','template','iframe'):
+            self.skip=max(0,self.skip-1)
+        if tag=='textarea' and self.field is not None:
+            code=''.join(self.field).strip()
+            self.field=None
+            if re.fullmatch(r'<iframe\s+[^<>]+>\s*</iframe\s*>',code,re.I):
+                frame=ShareFrame()
+                frame.feed(code)
+                frame.close()
+                if frame.link:
+                    self.links.append(frame.link)
+
+
+def parse_embed(html):
+    parser=ShareBox()
+    parser.feed(html)
+    parser.close()
+    return parser.links[0] if len(parser.links)==1 else None

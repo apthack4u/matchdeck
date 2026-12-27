@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src data:; connect-src 'self'; frame-src https://sportsframe.me; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Matchdeck · Football fixtures</title>
 <meta name="description" content="Browse football fixtures in Bangla or English, check kickoffs in your time zone and save matches to your calendar.">
 <meta name="theme-color" content="#0a0e10">
@@ -156,6 +156,17 @@ video{display:block;width:100%;background:#000;max-height:73vh;border-radius:10p
 
 .action.matchPage{text-decoration:none}.action.matchPage:hover{color:white}.calText{text-decoration:underline;text-underline-offset:3px}.calText:hover{color:var(--lime)}
 @media(max-width:520px){.actions{grid-template-columns:1.13fr 1fr}.actions #go{font-size:.87rem}.actions #go svg{display:none}.minor{gap:9px 14px}}
+#go:disabled{background:#263033;border-color:#374244;color:#bdc9c9;cursor:default;opacity:1}
+body.watching main,body.watching nav,body.watching .tools{display:none}
+#watch{max-width:1080px;padding:24px 0}
+#watch .flex{gap:16px;justify-content:space-between;margin-bottom:16px}
+#watchFrame{overflow:hidden;aspect-ratio:16/9;background:#020505;border-radius:15px}
+#watchFrame iframe{width:100%;height:100%;border:0;display:block}
+#watchHelp{font-size:1rem;color:var(--soft);margin:14px 0 0}
+#scheduleLink,#sourceLink{color:var(--lime);font-weight:550;display:inline-block}
+#sourceLink{margin-top:13px}
+#scheduleLink{flex-shrink:0}
+@media(max-width:680px){body.watching header .wrap{min-height:62px;padding:0}#watch h1{font-size:1.04rem}#watch{padding-top:16px}}
 </style>
 </head>
 <body>
@@ -164,13 +175,14 @@ video{display:block;width:100%;background:#000;max-height:73vh;border-radius:10p
 <nav><button id="all"></button><button id="saved"></button></nav>
 <div class="tools"><label class="pick" id="zoneWrap"><select id="tz"><option value="Asia/Dhaka"></option><option value="UTC">UTC</option><option value="local"></option></select></label><button id="lang"></button></div>
 </div></header>
+<section id="watch" class="wrap" hidden><div class="flex"><h1 id="watchTitle"></h1><a id="scheduleLink"></a></div><div id="watchFrame" hidden></div><p id="watchHelp" role="status"></p><a id="sourceLink" target="_blank" rel="noopener noreferrer" hidden></a></section>
 <main class="wrap">
 <div class="left">
 <section class="panel" id="spot" aria-live="polite"><div class="empty">সূচি আনা হচ্ছে…</div></section>
 <section class="panel sources"><div class="flex">
 <div><div class="syncState" role="status"><span id="syncDot"></span><span id="syncLabel"></span></div><h2 id="srcTitle"></h2><p id="srcText"></p></div><button id="refresh" class="action"></button>
 </div></section>
-<div class="minor"><a id="credit" href="https://soccerbox.st/football-streams" target="_blank" rel="noopener noreferrer"></a><button id="extra"></button><a href="https://github.com/aptnotion4u-blip/matchdeck" target="_blank" rel="noopener noreferrer">GitHub</a></div>
+<div class="minor"><a id="credit" href="https://soccerbox.st/football-streams" target="_blank" rel="noopener noreferrer"></a><button id="extra"></button><a href="https://github.com/apthack4u/matchdeck" target="_blank" rel="noopener noreferrer">GitHub</a></div>
 </div>
 <section class="panel listbox">
 <div class="head"><div class="flex">
@@ -337,13 +349,61 @@ function star(m,where){
  const on=stars.has(key(m));
  return '<button class="star" data-star="'+where+'" aria-pressed="'+on+'" aria-label="'+safe((on?t('পছন্দ থেকে সরান','Remove favourite'):t('পছন্দে রাখুন','Save favourite'))+' · '+m.home+' vs '+m.away)+'">'+icon('star',where==='spot'?21:19)+'</button>';
 }
+const watchID = /^#watch\/([a-f0-9]{20})(?:\/(bn|en))?$/.exec(location.hash);
+function hasShare(m){
+ return !!m && typeof m.embed==='string' && /^https:\/\/sportsframe\.me\/football\/[a-z0-9-]+-stream-[1-9]\d*$/.test(m.embed);
+}
+function watchLink(m){
+ if(!hasShare(m))return '<button id="go" class="action" disabled>'+icon('play')+'SportsFrame</button>';
+ return '<a id="go" class="action primary" target="_blank" rel="noopener noreferrer" href="#watch/'+m.id+'/'+(english?'en':'bn')+'">'+icon('play')+t('SportsFrame খুলুন','Open SportsFrame')+'</a>';
+}
+function shareNote(m){
+ if(hasShare(m))return t('বাহ্যিক প্লেয়ার নতুন ট্যাবে খুলবে। সেখানে বিজ্ঞাপন থাকতে পারে।','The external player opens in a new tab and may display ads.');
+ return m.embedChecked?t('এই ম্যাচের SportsFrame লিংক এখন পাওয়া যায়নি।','No SportsFrame link is available for this match yet.'):t('এই ম্যাচের SportsFrame লিংক এখনও যাচাই করা হয়নি।','The SportsFrame link for this match has not been checked yet.');
+}
+function watchMode(){
+ english=watchID[2]==='en';
+ document.documentElement.lang=english?'en':'bn';
+ document.body.classList.add('watching');
+ $('watch').hidden=false;
+ $('scheduleLink').textContent=t('ম্যাচের সূচি','Fixtures');
+ $('scheduleLink').href=location.pathname;
+ $('watchTitle').textContent='SportsFrame';
+ $('watchHelp').textContent=t('প্লেয়ার খোঁজা হচ্ছে…','Finding the player…');
+}
+function showPublishedPlayer(m){
+ const stage=$('watchFrame'), link=$('sourceLink'), text=$('watchHelp');
+ if(!m){
+   text.textContent=t('ম্যাচটি এখন সূচিতে নেই।','This fixture is no longer listed.');
+   return;
+ }
+ const name=m.home+' vs '+m.away;
+ $('watchTitle').textContent=name;
+ document.title=name+' · Matchdeck';
+ link.href=m.url;
+ link.textContent=t('SoccerBox ম্যাচ পেজ','Match on SoccerBox');
+ link.hidden=false;
+ if(!hasShare(m)){
+   text.textContent=shareNote(m);
+   return;
+ }
+ const frame=document.createElement('iframe');
+ frame.title='SportsFrame · '+name;
+ frame.allowFullscreen=true;
+ frame.referrerPolicy='strict-origin-when-cross-origin';
+ frame.src=m.embed;
+ stage.replaceChildren(frame);
+ stage.hidden=false;
+ text.textContent=t('ভিডিও না এলে SoccerBox ম্যাচ পেজ দেখুন। প্লেয়ারটি SportsFrame পরিচালনা করে।','SportsFrame operates the player. If the video is unavailable, check the match page.');
+}
+
 function feature(){
  const m=active;if(!m)return;
  const team=name=>'<div class="team">'+kit(name)+'<span>'+safe(name)+'</span></div>';
  $('spot').innerHTML='<div class="hero"><div class="grass"></div><svg aria-hidden="true" class="lines" viewBox="0 0 720 380" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M360 0v380M0 81h88v218H0m720 0h-88V81h88M0 140h34v100H0m720 0h-34V140h34M88 141q50 49 0 98m544 0q-50-49 0-98"/><circle cx="360" cy="190" r="95"/></svg>'+
  '<div class="flex hd"><span class="league">'+icon('cup',21)+leagueName(m)+'</span>'+star(m,'spot')+'</div>'+
  '<div class="duel">'+team(m.home)+'<div class="kick"><span class="date">'+when(m,{weekday:'short',day:'numeric',month:'short'})+'</span><strong>'+hour(m)+'</strong><span class="z">'+($('tz').value==='Asia/Dhaka'?t('ঢাকা সময়','Dhaka time'):$('tz').value==='local'?t('স্থানীয় সময়','Device time'):'UTC')+'</span></div>'+team(m.away)+'</div></div>'+
- '<div class="bottom"><div class="actions"><a id="go" class="action primary" target="_blank" rel="noopener noreferrer" href="'+safe(m.url)+'">'+icon('info')+t('SoccerBox ম্যাচ পেজ','Match on SoccerBox')+'</a><button id="ics" class="action">'+icon('calendar')+t('ক্যালেন্ডারে রাখুন','Add to calendar')+'</button></div><p class="status">'+icon('time',16)+'<span id="kickoff">'+featuredText(m)+'</span></p><p class="notice">'+t('ম্যাচের লিংকটি বাহ্যিক সাইটে খুলবে। সেখানে বিজ্ঞাপন থাকতে পারে।','The match link opens an external site that may show ads.')+'</p></div>';
+ '<div class="bottom"><div class="actions">'+watchLink(m)+'<a class="action matchPage" target="_blank" rel="noopener noreferrer" href="'+safe(m.url)+'">'+t('SoccerBox ম্যাচ পেজ','Match on SoccerBox')+'</a></div><p class="status">'+icon('time',16)+'<span id="kickoff">'+featuredText(m)+'</span> · <button id="ics" class="calText">'+t('ক্যালেন্ডারে রাখুন','Add to calendar')+'</button></p><p class="notice">'+shareNote(m)+'</p></div>';
  $('ics').onclick=downloadCalendar;
 
 }
@@ -451,7 +511,7 @@ function featuredText(m){
 }
 function preferred(){
  const target=items.find(m=>leagueKey(m)==='epl'&&Math.abs(Date.now()-Date.parse(m.utc))<115*60000);
- return target||items.find(m=>Date.parse(m.utc)>Date.now()-105*60000)||items[0];
+ return target||items.find(m=>hasShare(m)&&Math.abs(Date.now()-Date.parse(m.utc))<115*60000)||items.find(m=>Date.parse(m.utc)>Date.now()-105*60000)||items[0];
 }
 function validGame(m){
  return typeof m.home==='string'&&typeof m.away==='string'&&Number.isFinite(Date.parse(m.utc))&&/^[a-f0-9]{20}$/.test(m.id)&&/^https:\/\/soccerbox\.st\/[a-z\d-]+\/[a-z\d-]+-stream$/.test(m.url)
@@ -468,6 +528,10 @@ async function sync(){
   const fresh=incoming.matches.filter(validGame);
   if(!fresh.length||!Number.isFinite(incoming.serverTime))throw Error();
   info=incoming;lost=false;
+  if(watchID){
+    showPublishedPlayer(fresh.find(m=>m.id===watchID[1]));
+    return;
+  }
   const stamp=JSON.stringify(fresh);
   if(stamp!==prevStamp&&fresh.length){
     const was=active;
@@ -475,18 +539,18 @@ async function sync(){
     active=items.find(m=>m.url===was?.url)||preferred();
     prevStamp=stamp;options();render();
   }
- }catch{lost=true}
+  }catch{lost=true;if(watchID)$('watchHelp').textContent=t('সূচি আনা যায়নি। আবার চেষ্টা করুন।','Fixtures unavailable. Try again.');}
  finally{
   syncing=false;feedStatus();
   const wait=lost?60000:120000;
-  nextTimer=setTimeout(sync,wait);
+  if(!watchID)nextTimer=setTimeout(sync,wait);
  }
 }
 $('refresh').onclick=sync;
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!watchID)sync()});
 setInterval(()=>{if(active&&$('kickoff'))$('kickoff').textContent=featuredText(active)},20000);
 $('extra').onclick=()=>$('video').click();
-options();labels();sync();
+if(watchID)watchMode();else{options();labels()}sync();
 
 </script>
 </body></html>
